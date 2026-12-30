@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="create-channel-groups-tables" author="account-sync">
+        <createTable tableName="channel_groups">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="group_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addUniqueConstraint tableName="channel_groups" columnNames="owner, group_name"
+                             constraintName="channel_groups_owner_group_name_key"/>
+
+        <createTable tableName="channel_groups_channels">
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- no reference to channels, since a group may contain channels that aren't subscribed to -->
+            <column name="channel" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="channel_groups_channels" columnNames="group_id, channel"
+                       constraintName="channel_groups_channels_pkey"/>
+
+        <!-- groups are removed together with their account -->
+        <addForeignKeyConstraint baseTableName="channel_groups" baseColumnNames="owner"
+                                 constraintName="fk_channel_groups_owner_users"
+                                 referencedTableName="users" referencedColumnNames="id" onDelete="CASCADE"/>
+        <addForeignKeyConstraint baseTableName="channel_groups_channels" baseColumnNames="group_id"
+                                 constraintName="fk_channel_groups_channels_group_id_channel_groups"
+                                 referencedTableName="channel_groups" referencedColumnNames="id" onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

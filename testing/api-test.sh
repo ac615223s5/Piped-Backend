@@ -141,6 +141,37 @@ curl "${CURLOPTS[@]}" $HOST/user/playlists/delete -X POST -H "Content-Type: appl
 # Import Playlist Test
 curl "${CURLOPTS[@]}" $HOST/import/playlist -X POST -H "Content-Type: application/json" -H "Authorization: $AUTH_TOKEN" -d "$(jq -n --compact-output --arg playlistId "PLQSoWXSpjA3-egtFq45DcUydZ885W7MTT" '{"playlistId": $playlistId}')" || exit 1
 
+PLAYLIST_ID="PLQSoWXSpjA3-egtFq45DcUydZ885W7MTT"
+# Create bookmark test
+curl "${CURLOPTS[@]}" $HOST/user/bookmarks/create -X POST -H "Content-Type: application/json" -H "Authorization: $AUTH_TOKEN" -d "$(jq -n --compact-output --arg playlistId "$PLAYLIST_ID" '{"playlistId": $playlistId}')" || exit 1
+
+# See created bookmarks
+curl "${CURLOPTS[@]}" $HOST/user/bookmarks -H "Authorization: $AUTH_TOKEN" || exit 1
+
+# Check bookmarked status of playlist
+curl "${CURLOPTS[@]}" $HOST/user/bookmarks/bookmarked -G --data-urlencode "playlistId=$PLAYLIST_ID" -H "Authorization: $AUTH_TOKEN" || exit 1
+
+# Delete bookmark
+curl "${CURLOPTS[@]}" $HOST/user/bookmarks/delete -X POST -H "Content-Type: application/json" -H "Authorization: $AUTH_TOKEN" -d "$(jq -n --compact-output --arg playlistId "$PLAYLIST_ID" '{"playlistId": $playlistId}')" || exit 1
+
+# See created bookmarks
+curl "${CURLOPTS[@]}" $HOST/user/bookmarks -H "Authorization: $AUTH_TOKEN" || exit 1
+
+# Create Channel Group
+curl "${CURLOPTS[@]}" $HOST/user/groups/update -X POST -H "Content-Type: application/json" -H "Authorization: $AUTH_TOKEN" -d "{\"groupName\": \"test\", \"channels\": $CHANNEL_IDS_JSON_ARRAY}" || exit 1
+
+# See Channel Groups
+curl "${CURLOPTS[@]}" $HOST/user/groups -H "Authorization: $AUTH_TOKEN" || exit 1
+[[ $(curl -s -f $HOST/user/groups -H "Authorization: $AUTH_TOKEN" | jq '.[0].channels | length') == 2 ]] || exit 1
+
+# Delete Channel Group
+curl "${CURLOPTS[@]}" $HOST/user/groups/delete -X POST -H "Content-Type: application/json" -H "Authorization: $AUTH_TOKEN" -d '{"groupName": "test"}' || exit 1
+[[ $(curl -s -f $HOST/user/groups -H "Authorization: $AUTH_TOKEN" | jq length) == 0 ]] || exit 1
+
+# Leave a group and a bookmark behind, deleting the user has to remove them too
+curl "${CURLOPTS[@]}" $HOST/user/groups/update -X POST -H "Content-Type: application/json" -H "Authorization: $AUTH_TOKEN" -d "{\"groupName\": \"test\", \"channels\": $CHANNEL_IDS_JSON_ARRAY}" || exit 1
+curl "${CURLOPTS[@]}" $HOST/user/bookmarks/create -X POST -H "Content-Type: application/json" -H "Authorization: $AUTH_TOKEN" -d "{\"playlistId\": \"$PLAYLIST_ID\"}" || exit 1
+
 # Delete User Test
 curl "${CURLOPTS[@]}" $HOST/user/delete -X POST -H "Content-Type: application/json" -H "Authorization: $AUTH_TOKEN" -d "$(jq -n --compact-output --arg password "$PASS" '{"password": $password}')" || exit 1
 

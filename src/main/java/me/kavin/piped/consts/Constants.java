@@ -194,6 +194,8 @@ public class Constants {
                     YOUTUBE_SERVICE.getSupportedCountries().stream().map(ContentCountry::getCountryCode)
                             .map(JsonNodeFactory.instance::textNode).toList()
             );
+            // lets clients know that bookmarks and channel groups can be stored in the account
+            frontendProperties.put("accountSync", true);
             frontendProperties.put("s3Enabled", S3_CLIENT != null);
             frontendProperties.put("registrationDisabled", DISABLE_REGISTRATION);
 
