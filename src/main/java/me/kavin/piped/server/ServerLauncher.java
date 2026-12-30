@@ -127,6 +127,22 @@ public class ServerLauncher extends MultithreadedHttpServerLauncher {
                     } catch (Exception e) {
                         return getErrorResponse(e, request.getPath());
                     }
+                })).map(GET, "/channel/:channelId/tab/:tab", AsyncServlet.ofBlocking(executor, request -> {
+                    try {
+                        return getJsonResponse(ChannelContentHandlers.sortedTabResponse(request.getPathParameter("channelId"),
+                                        request.getPathParameter("tab"), request.getQueryParameter("sort"), request.getQueryParameter("nextpage")),
+                                "public, max-age=600", true);
+                    } catch (Exception e) {
+                        return getErrorResponse(e, request.getPath());
+                    }
+                })).map(GET, "/channel/:channelId/search", AsyncServlet.ofBlocking(executor, request -> {
+                    try {
+                        return getJsonResponse(ChannelContentHandlers.searchResponse(request.getPathParameter("channelId"),
+                                        request.getQueryParameter("q"), request.getQueryParameter("nextpage")),
+                                "public, max-age=600", true);
+                    } catch (Exception e) {
+                        return getErrorResponse(e, request.getPath());
+                    }
                 })).map(GET, "/c/:name", AsyncServlet.ofBlocking(executor, request -> {
                     try {
                         return getJsonResponse(ChannelHandlers.channelResponse("c/" + request.getPathParameter("name")),
@@ -234,7 +250,8 @@ public class ServerLauncher extends MultithreadedHttpServerLauncher {
                     }
                 })).map(GET, "/comments/:videoId", AsyncServlet.ofBlocking(executor, request -> {
                     try {
-                        return getJsonResponse(StreamHandlers.commentsResponse(request.getPathParameter("videoId")),
+                        return getJsonResponse(StreamHandlers.commentsResponse(request.getPathParameter("videoId"),
+                                        request.getQueryParameter("sort")),
                                 "public, max-age=1200", true);
                     } catch (Exception e) {
                         return getErrorResponse(e, request.getPath());

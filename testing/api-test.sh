@@ -26,6 +26,16 @@ curl "${CURLOPTS[@]}" $HOST/nextpage/channel/UCsXVk37bltHxD1rDPwtNM8Q -G --data-
 CHANNEL_TAB_DATA=$(curl -s -o - -f $HOST/channel/UCsXVk37bltHxD1rDPwtNM8Q | jq -r .tabs[0].data)
 curl "${CURLOPTS[@]}" $HOST/channels/tabs -G --data-urlencode "data=$CHANNEL_TAB_DATA" || exit 1
 
+# Channel Tab Sorting
+for SORT in latest popular oldest; do
+    curl "${CURLOPTS[@]}" "$HOST/channel/UCsXVk37bltHxD1rDPwtNM8Q/tab/videos?sort=$SORT" || exit 1
+done
+SORTED_NEXTPAGE=$(curl -s -o - -f "$HOST/channel/UCsXVk37bltHxD1rDPwtNM8Q/tab/videos?sort=popular" | jq -r .nextpage)
+curl "${CURLOPTS[@]}" "$HOST/channel/UCsXVk37bltHxD1rDPwtNM8Q/tab/videos" -G -d "sort=popular" --data-urlencode "nextpage=$SORTED_NEXTPAGE" || exit 1
+
+# Channel Search
+curl "${CURLOPTS[@]}" "$HOST/channel/UCsXVk37bltHxD1rDPwtNM8Q/search?q=space" || exit 1
+
 # Playlist
 curl "${CURLOPTS[@]}" $HOST/playlists/PLQSoWXSpjA3-egtFq45DcUydZ885W7MTT || exit 1
 
@@ -38,6 +48,9 @@ curl "${CURLOPTS[@]}" $HOST/clips/Ugkx71jS31nwsms_Cc65oi7yXF1mILflhhrO || exit 1
 
 # Comments
 curl "${CURLOPTS[@]}" $HOST/comments/BtN-goy9VOY || exit 1
+
+# Comments Sorting
+curl "${CURLOPTS[@]}" "$HOST/comments/BtN-goy9VOY?sort=newest" || exit 1
 
 # Comments Nextpage
 COMMENTS_NEXTPAGE=$(curl -s -o - -f $HOST/comments/BtN-goy9VOY | jq -r .nextpage)

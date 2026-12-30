@@ -22,6 +22,7 @@ import org.schabi.newpipe.extractor.comments.CommentsInfo;
 import org.schabi.newpipe.extractor.comments.CommentsInfoItem;
 import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException;
 import org.schabi.newpipe.extractor.exceptions.GeographicRestrictionException;
+import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeCommentsLinkHandlerFactory;
 import org.schabi.newpipe.extractor.stream.Description;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.utils.JsonUtils;
@@ -43,6 +44,9 @@ import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import static org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.prepareDesktopJsonBuilder;
 
 public class StreamHandlers {
+
+    private static final List<String> COMMENT_SORTS = List.of(YoutubeCommentsLinkHandlerFactory.TOP, YoutubeCommentsLinkHandlerFactory.NEWEST);
+
     public static byte[] streamsResponse(String videoId) throws Exception {
 
         Sentry.setExtra("videoId", videoId);
@@ -327,11 +331,14 @@ public class StreamHandlers {
         return mapper.writeValueAsBytes(new VideoResolvedResponse(videoId));
     }
 
-    public static byte[] commentsResponse(String videoId) throws Exception {
+    public static byte[] commentsResponse(String videoId, String sort) throws Exception {
 
         Sentry.setExtra("videoId", videoId);
 
-        CommentsInfo info = CommentsInfo.getInfo("https://www.youtube.com/watch?v=" + videoId);
+        if (!StringUtils.isEmpty(sort) && !COMMENT_SORTS.contains(sort))
+            ExceptionHandler.throwErrorResponse(new InvalidRequestResponse("sort must be one of " + COMMENT_SORTS));
+
+        CommentsInfo info = CommentsInfo.getInfo(YOUTUBE_SERVICE, "https://www.youtube.com/watch?v=" + videoId, sort);
 
         List<Comment> comments = new ObjectArrayList<>();
 
@@ -342,7 +349,7 @@ public class StreamHandlers {
                     repliespage = mapper.writeValueAsString(comment.getReplies());
 
                 comments.add(new Comment(comment.getUploaderName(), getLastThumbnail(comment.getUploaderAvatars()),
-                        comment.getCommentId(), Optional.ofNullable(comment.getCommentText()).map(Description::getContent).orElse(null), comment.getTextualUploadDate(),
+                        comment.getCommentId(), Optional.ofNullable(comment.getCommentText()).map(Description::content).orElse(null), comment.getTextualUploadDate(),
                         substringYouTube(comment.getUploaderUrl()), repliespage, comment.getLikeCount(), comment.getReplyCount(),
                         comment.isHeartedByUploader(), comment.isPinned(), comment.isUploaderVerified(), comment.hasCreatorReply(), comment.isChannelOwner()));
             } catch (JsonProcessingException e) {
@@ -380,7 +387,7 @@ public class StreamHandlers {
                     repliespage = mapper.writeValueAsString(comment.getReplies());
 
                 comments.add(new Comment(comment.getUploaderName(), getLastThumbnail(comment.getUploaderAvatars()),
-                        comment.getCommentId(), Optional.ofNullable(comment.getCommentText()).map(Description::getContent).orElse(null), comment.getTextualUploadDate(),
+                        comment.getCommentId(), Optional.ofNullable(comment.getCommentText()).map(Description::content).orElse(null), comment.getTextualUploadDate(),
                         substringYouTube(comment.getUploaderUrl()), repliespage, comment.getLikeCount(), comment.getReplyCount(),
                         comment.isHeartedByUploader(), comment.isPinned(), comment.isUploaderVerified(), comment.hasCreatorReply(), comment.isChannelOwner()));
             } catch (JsonProcessingException e) {

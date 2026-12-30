@@ -45,7 +45,7 @@ public class PlaylistBookmarkHandlers {
             var playlistBookmark = new PlaylistBookmark(
                     playlistId,
                     StringUtils.truncate(info.getName(), 200),
-                    info.getDescription() == null ? null : StringUtils.truncate(info.getDescription().getContent(), 300),
+                    info.getDescription() == null ? null : StringUtils.truncate(info.getDescription().content(), 300),
                     getLastImageUrl(info.getThumbnails()),
                     StringUtils.truncate(info.getUploaderName(), 100),
                     substringYouTube(info.getUploaderUrl()),
