@@ -27,6 +27,9 @@ public class Streams {
 
     public boolean livestream;
 
+    // whether there is a live chat, or a chat replay if it isn't live anymore
+    public boolean liveChat;
+
     public final String proxyUrl = Constants.PROXY_PART;
 
     public List<ChapterSegment> chapters;

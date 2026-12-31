@@ -263,6 +263,17 @@ public class ServerLauncher extends MultithreadedHttpServerLauncher {
                     } catch (Exception e) {
                         return getErrorResponse(e, request.getPath());
                     }
+                })).map(GET, "/livechat/:videoId", AsyncServlet.ofBlocking(executor, request -> {
+                    try {
+                        boolean replay = Boolean.parseBoolean(request.getQueryParameter("replay"));
+                        // replays don't change, while messages of running streams arrive all the time
+                        return getJsonResponse(LiveChatHandlers.liveChatResponse(request.getPathParameter("videoId"),
+                                        request.getQueryParameter("continuation"), replay, request.getQueryParameter("offset"),
+                                        Boolean.parseBoolean(request.getQueryParameter("all"))),
+                                replay ? "public, max-age=3600" : "public, max-age=2");
+                    } catch (Exception e) {
+                        return getErrorResponse(e, request.getPath());
+                    }
                 })).map(POST, "/register", AsyncServlet.ofBlocking(executor, request -> {
                     try {
                         LoginRequest body = mapper.readValue(request.loadBody().getResult().asArray(),

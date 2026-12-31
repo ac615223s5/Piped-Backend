@@ -75,7 +75,7 @@ public class CollectionUtils {
                 metaInfoItem.getUrls(), metaInfoItem.getUrlTexts()
         )));
 
-        return new Streams(info.getName(), info.getDescription().content(),
+        final Streams streams = new Streams(info.getName(), info.getDescription().content(),
                 info.getTextualUploadDate(), info.getUploadDate() != null ? info.getUploadDate().offsetDateTime().toInstant().toEpochMilli() : -1,
                 info.getUploaderName(), substringYouTube(info.getUploaderUrl()), getLastThumbnail(info.getUploaderAvatars()),
                 getLastThumbnail(info.getThumbnails()), info.getDuration(), info.getViewCount(), info.getLikeCount(), info.getDislikeCount(),
@@ -83,6 +83,8 @@ public class CollectionUtils {
                 audioStreams, videoStreams, relatedStreams, subtitles, livestream, rewriteVideoURL(info.getHlsUrl(), Map.of()),
                 rewriteVideoURL(info.getDashMpdUrl(), Map.of()), null, info.getCategory(), info.getLicence(),
                 info.getPrivacy().name().toLowerCase(), info.getTags(), metaInfo, chapters, previewFrames);
+        streams.liveChat = info.hasLiveChat();
+        return streams;
     }
 
     public static List<ContentItem> collectRelatedItems(List<? extends InfoItem> items) {

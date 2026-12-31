@@ -64,6 +64,11 @@ curl "${CURLOPTS[@]}" $HOST/nextpage/comments/BtN-goy9VOY -G --data-urlencode "n
 COMMENTS_REPLIES_NEXTPAGE=$(curl -s -o - -f $HOST/nextpage/comments/BtN-goy9VOY -G --data-urlencode "nextpage=$COMMENTS_REPLIESPAGE" | jq -r .nextpage)
 curl "${CURLOPTS[@]}" $HOST/nextpage/comments/BtN-goy9VOY -G --data-urlencode "nextpage=$COMMENTS_REPLIES_NEXTPAGE" || exit 1
 
+# Chat Replay
+CHAT_REPLAY=$(curl -s -o - -f "$HOST/livechat/hAvDdX0T1PA?offset=600000")
+[[ $(jq -r '.replay and (.messages | length > 0)' <<<"$CHAT_REPLAY") == true ]] || exit 1
+curl "${CURLOPTS[@]}" $HOST/livechat/hAvDdX0T1PA -G -d "replay=true" -d "offset=700000" --data-urlencode "continuation=$(jq -r .seekContinuation <<<"$CHAT_REPLAY")" || exit 1
+
 USER="admin"
 PASS=$(openssl rand -base64 12)
 
